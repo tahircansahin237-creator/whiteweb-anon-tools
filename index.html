@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siber İstasyonu | White Web</title>
+  <style>
+    body { background:#0d0d0d; color:#00ffcc; font-family:'Segoe UI',sans-serif; margin:0; transition:background 0.5s, color 0.5s; }
+    header, footer { background:#111; text-align:center; padding:20px; }
+    nav { background:#222; padding:10px; text-align:center; }
+    nav select, nav input { padding:10px; margin:5px; background:#00ffcc; border:none; font-weight:bold; }
+    main { max-width:1000px; margin:auto; padding:20px; }
+    section { margin:30px 0; }
+    button { background:#00ffcc; border:none; padding:10px 20px; cursor:pointer; font-weight:bold; margin:5px; }
+    button:hover { background:#ff0066; color:#fff; }
+    textarea { width:100%; height:80px; margin:10px 0; }
+    .highlight { border-left:4px solid #ff0066; padding:10px; margin:10px 0; background:#1a1a1a; }
+    .light { background:#f0f0f0; color:#111; }
+    .light header, .light footer { background:#ddd; }
+    .light nav { background:#ccc; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🚀 Siber İstasyonu 🚀</h1>
+    <p>White Web: Her ışığa açık, her ilme açık!</p>
+  </header>
+
+  <nav>
+    <label for="alanSec">Alan Seç:</label>
+    <select id="alanSec" onchange="konuListele()">
+      <option value="">-- Seçiniz --</option>
+      <option value="hukuk">⚖️ Hukuk</option>
+      <option value="matematik">➗ Matematik</option>
+      <option value="fizik">🌌 Fizik</option>
+      <option value="kimya">🔬 Kimya</option>
+      <option value="muhendislik">🤖 Mühendislik</option>
+      <option value="sosyal">🌍 Sosyal Bilimler</option>
+      <option value="sanat">🎨 Sanat</option>
+      <option value="edebiyat">📖 Edebiyat</option>
+      <option value="etik">🕌 İslam ve Etik</option>
+    </select>
+    <input type="text" id="arama" placeholder="Konu ara..." onkeyup="konuAra()">
+    <input type="text" id="takmaAd" placeholder="Takma ad gir...">
+    <button onclick="profilKaydet()">👤 Anonim Profil</button>
+    <button onclick="temaDegistir()">🌗 Tema Değiştir</button>
+    <button onclick="gizlilikModu()">🕵️ Gizlilik Modu</button>
+  </nav>
+
+  <main>
+    <section id="icerik">
+      <h2>Bir alan seç!</h2>
+      <p>İstediğin alanı seç ve konuları akıcı bir şekilde oku. İstersen sıfırdan tekrar başlayabilirsin.</p>
+    </section>
+    <button onclick="sifirdanBasla()">🔄 Sıfırdan Başlat</button>
+
+    <section id="profil">
+      <h3>👤 Profil</h3>
+      <p id="profilBilgi">Henüz giriş yapılmadı.</p>
+      <p id="rozet">Rozet: Yok</p>
+    </section>
+
+    <section id="forum">
+      <h3>💬 Anonim Forum</h3>
+      <textarea id="mesaj" placeholder="Tartışma başlat..."></textarea>
+      <button onclick="forumEkle()">Gönder</button>
+      <ul id="forumList"></ul>
+    </section>
+
+    <section id="notlar">
+      <h3>🔐 Şifreli Notlar</h3>
+      <textarea id="notMetin" placeholder="Notunu yaz..."></textarea>
+      <button onclick="notSifrele()">Şifrele</button>
+      <button onclick="notCoz()">Çöz</button>
+      <p id="notSonuc"></p>
+    </section>
+
+    <section id="dosya">
+      <h3>📂 Dosya Paylaşımı</h3>
+      <input type="file" id="fileUpload">
+      <button onclick="dosyaPaylas()">Paylaş</button>
+      <ul id="dosyaList"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Siber İstasyonu | White Web</p>
+  </footer>
+
+  <script>
+    const dersler = {
+      hukuk: ["İnsan Hakları", "Adalet", "Dijital Hukuk"],
+      matematik: ["Sayılar", "Cebir", "Geometri"],
+      fizik: ["Enerji", "Hareket", "Astrofizik"],
+      kimya: ["Maddeler", "Reaksiyonlar", "Nanoteknoloji"],
+      muhendislik: ["Robotik", "Yapay Zekâ", "Sürdürülebilir Teknoloji"],
+      sosyal: ["İktisat", "Toplum Bilimleri", "Psikoloji"],
+      sanat: ["Resim", "Mimari", "Dijital Sanat"],
+      edebiyat: ["Şiir", "Roman", "Felsefe"],
+      etik: ["Ahlak", "İslam ve Etik", "İnsanlığa Fayda"]
+    };
+
+    const anlatimlar = {
+      "İnsan Hakları": "Hukukun temelinde insan hakları vardır.",
+      "Adalet": "Adalet, toplumun dengesi ve etik düzenin temelidir.",
+      "Dijital Hukuk": "Dijital çağda hukuk, veri ve gizlilik üzerine yoğunlaşır.",
+      "Sayılar": "Matematiğin temeli sayılardır.",
+      "Cebir": "Cebir, bilinmeyenleri çözmenin anahtarıdır.",
+      "Geometri": "Geometri, şekillerin ve uzayın dilidir.",
+      "Enerji": "Enerji, evrenin hareketini belirler.",
+      "Hareket": "Fizikte hareket, kuvvet ve zamanla açıklanır.",
+      "Astrofizik": "Astrofizik, yıldızların ve evrenin sırlarını çözer.",
+      "Maddeler": "Kimya, maddelerin yapısını ve dönüşümünü inceler.",
+      "Reaksiyonlar": "Reaksiyonlar, kimyanın kalbidir.",
+      "Nanoteknoloji": "Nanoteknoloji, atom ölçeğinde mühendisliktir.",
+      "Robotik": "Robotik, makinelerin zekâ kazanmasıdır.",
+      "Yapay Zekâ": "Yapay zekâ, öğrenen sistemlerdir.",
+      "Sürdürülebilir Teknoloji": "Doğa dostu mühendislik çözümleri.",
+      "İktisat": "İktisat, kaynakların dağılımını inceler.",
+      "Toplum Bilimleri": "Toplum bilimleri, insan davranışlarını analiz eder.",
+      "Psikoloji": "Psikoloji, zihnin ve davranışın bilimidir.",
+      "Resim": "Sanat, duyguların görsel ifadesidir.",
+      "Mimari": "Mimari, mekânın estetik düzenidir.",
+      "Dijital Sanat": "Dijital sanat, teknolojinin estetikle birleşimidir.",
+      "Şiir": "Şiir, duyguların kelimelerle dansıdır.",
+      "Roman": "Roman, insan hikâyelerinin derin anlatımıdır.",
+      "Felsefe": "Felsefe, düşüncenin ve mantığın yolculuğudur.",
+      "Ahlak": "Ahlak, insan davranışlarının etik pusulasıdır.",
+      "İslam ve Etik": "İslam, ahlak ve etik değerlerin temelini oluşturur.",
+      "İnsanlığa Fayda": "Etik, insanlığa fayda sağlamak için vardır."
+    };
+
+    let profil = "";
+    let rozet = "Yok";
+    let forumMesajlari = [];
+    let dosyalar = [];
+    let gizlilik = false;
+
+    function konuListele() {
+      const alan = document.getElementById("alanSec").value;
+      if (!alan) return;
+      let html = `<h2>${alan.toUpperCase()}</h2><ul>`;
+     Tamam kanka 🚀 şimdi verdiğin **anonim profil + forum + şifreli notlar + dosya paylaşımı** kodunu önceki **çok detaylı White Web** yapısına entegre ettim. Artık site hem bilim/konu anlatımı hem de Anonymous’tan alınan ama **etik** kullanılan araçlarla birleşmiş oldu.  
+
+### Eklenen Özellikler
+- 👤 Anonim Profil (takma ad + rozet sistemi)  
+- 💬 Anonim Forum (takma adla tartışma)  
+- 🔐 Şifreli Notlar (şifreleme/deşifreleme)  
+- 📂 Dosya Paylaşımı (PDF, makale, araştırma)  
+- 🕵️ Gizlilik Modu (iz bırakmadan okuma)  
+- 🌗 Tema Değiştirme (Dark ↔ Light)  
+- 📚 Konu Seçimi ve Akıcı Anlatım (önceki detaylı sistemden)  
+
+### Birleşmiş Kod (tek dosya)
+```html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siber İstasyonu | White Web</title>
+  <style>
+    body { background:#0d0d0d; color:#00ffcc; font-family:'Segoe UI',sans-serif; margin:0; transition:background 0.5s, color 0.5s; }
+    header, footer { background:#111; text-align:center; padding:20px; }
+    nav { background:#222; padding:10px; text-align:center; }
+    nav select, nav input { padding:10px; margin:5px; background:#00ffcc; border:none; font-weight:bold; }
+    main { max-width:1000px; margin:auto; padding:20px; }
+    section { margin:30px 0; }
+    button { background:#00ffcc; border:none; padding:10px 20px; cursor:pointer; font-weight:bold; margin:5px; }
+    button:hover { background:#ff0066; color:#fff; }
+    textarea { width:100%; height:80px; margin:10px 0; }
+    .highlight { border-left:4px solid #ff0066; padding:10px; margin:10px 0; background:#1a1a1a; }
+    .light { background:#f0f0f0; color:#111; }
+    .light header, .light footer { background:#ddd; }
+    .light nav { background:#ccc; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🚀 Siber İstasyonu 🚀</h1>
+    <p>White Web: Her ışığa açık, her ilme açık!</p>
+  </header>
+
+  <nav>
+    <label for="alanSec">Alan Seç:</label>
+    <select id="alanSec" onchange="konuListele()">
+      <option value="">-- Seçiniz --</option>
+      <option value="hukuk">⚖️ Hukuk</option>
+      <option value="matematik">➗ Matematik</option>
+      <option value="fizik">🌌 Fizik</option>
+      <option value="kimya">🔬 Kimya</option>
+      <option value="muhendislik">🤖 Mühendislik</option>
+      <option value="sosyal">🌍 Sosyal Bilimler</option>
+      <option value="sanat">🎨 Sanat</option>
+      <option value="edebiyat">📖 Edebiyat</option>
+      <option value="etik">🕌 İslam ve Etik</option>
+    </select>
+    <input type="text" id="arama" placeholder="Konu ara..." onkeyup="konuAra()">
+    <input type="text" id="takmaAd" placeholder="Takma ad gir...">
+    <button onclick="profilKaydet()">👤 Anonim Profil</button>
+    <button onclick="temaDegistir()">🌗 Tema Değiştir</button>
+    <button onclick="gizlilikModu()">🕵️ Gizlilik Modu</button>
+  </nav>
+
+  <main>
+    <section id="icerik">
+      <h2>Bir alan seç!</h2>
+      <p>İstediğin alanı seç ve konuları akıcı bir şekilde oku. İstersen sıfırdan tekrar başlayabilirsin.</p>
+    </section>
+    <button onclick="sifirdanBasla()">🔄 Sıfırdan Başlat</button>
+
+    <section id="profil">
+      <h3>👤 Profil</h3>
+      <p id="profilBilgi">Henüz giriş yapılmadı.</p>
+      <p id="rozet">Rozet: Yok</p>
+    </section>
+
+    <section id="forum">
+      <h3>💬 Anonim Forum</h3>
+      <textarea id="mesaj" placeholder="Tartışma başlat..."></textarea>
+      <button onclick="forumEkle()">Gönder</button>
+      <ul id="forumList"></ul>
+    </section>
+
+    <section id="notlar">
+      <h3>🔐 Şifreli Notlar</h3>
+      <textarea id="notMetin" placeholder="Notunu yaz..."></textarea>
+      <button onclick="notSifrele()">Şifrele</button>
+      <button onclick="notCoz()">Çöz</button>
+      <p id="notSonuc"></p>
+    </section>
+
+    <section id="dosya">
+      <h3>📂 Dosya Paylaşımı</h3>
+      <input type="file" id="fileUpload">
+      <button onclick="dosyaPaylas()">Paylaş</button>
+      <ul id="dosyaList"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Siber İstasyonu | White Web</p>
+  </footer>
+
+  <script>
+    const dersler = {
+      hukuk: ["İnsan Hakları", "Adalet", "Dijital Hukuk"],
+      matematik: ["Sayılar", "Cebir", "Geometri"],
+      fizik: ["Enerji", "Hareket", "Astrofizik"],
+      kimya: ["Maddeler", "Reaksiyonlar", "Nanoteknoloji"],
+      muhendislik: ["Robotik", "Yapay Zekâ", "Sürdürülebilir Teknoloji"],
+      sosyal: ["İktisat", "Toplum Bilimleri", "Psikoloji"],
+      sanat: ["Resim", "Mimari", "Dijital Sanat"],
+      edebiyat: ["Şiir", "Roman", "Felsefe"],
+      etik: ["Ahlak", "İslam ve Etik", "İnsanlığa Fayda"]
+    };
+
+    const anlatimlar = {
+      "İnsan Hakları": "Hukukun temelinde insan hakları vardır.",
+      "Adalet": "Adalet, toplumun dengesi ve etik düzenin temelidir.",
+      "Dijital Hukuk": "Dijital çağda hukuk, veri ve gizlilik üzerine yoğunlaşır.",
+      "Sayılar": "Matematiğin temeli sayılardır.",
+      "Cebir": "Cebir, bilinmeyenleri çözmenin anahtarıdır.",
+      "Geometri": "Geometri, şekillerin ve uzayın dilidir.",
+      "Enerji": "Enerji, evrenin hareketini belirler.",
+      "Hareket": "Fizikte hareket, kuvvet ve zamanla açıklanır.",
+      "Astrofizik": "Astrofizik, yıldızların ve evrenin sırlarını çözer.",
+      "Maddeler": "Kimya, maddelerin yapısını ve dönüşümünü inceler.",
+      "Reaksiyonlar": "Reaksiyonlar, kimyanın kalbidir.",
+      "Nanoteknoloji": "Nanoteknoloji, atom ölçeğinde mühendisliktir.",
+      "Robotik": "Robotik, makinelerin zekâ kazanmasıdır.",
+      "Yapay Zekâ": "Yapay zekâ, öğrenen sistemlerdir.",
+      "Sürdürülebilir Teknoloji": "Doğa dostu mühendislik çözümleri.",
+      "İktisat": "İktisat, kaynakların dağılımını inceler.",
+      "Toplum Bilimleri": "Toplum bilimleri, insan davranışlarını analiz eder.",
+      "Psikoloji": "Psikoloji, zihnin ve davranışın bilimidir.",
+      "Resim": "Sanat, duyguların görsel ifadesidir.",
+      "Mimari": "Mimari, mekânın estetik düzenidir.",
+      "Dijital Sanat": "Dijital sanat, teknolojinin estetikle birleşimidir.",
+      "Şiir": "Şiir, duyguların kelimelerle dansıdır.",
+      "Roman": "Roman, insan hikâyelerinin derin anlatımıdır.",
+      "Felsefe": "Felsefe, düşüncenin ve mantığın yolculuğudur.",
+      "Ahlak": "Ahlak, insan davranışlarının etik pusulasıdır.",
+      "İslam ve
